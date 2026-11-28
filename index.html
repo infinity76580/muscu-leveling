@@ -4904,6 +4904,10 @@ function seedPlan(force) {                    // once per load: remember the pro
     const items = (S.rewards.items || []).map(i => ({...i})), have = new Set(items.map(i => normPseudo(i.name)));
     saveRewards([...items, ...(pid === "mathis" ? SHOP_MATHIS_BOUCLES : SHOP_FELIX_MODE).filter(r => !have.has(normPseudo(r.name))).map((r, i) => ({...r, id: "s1118b-" + i}))]); mark("shop1118b");
   }
+  if (!done("sick1128") && String((Cloud && Cloud.userId && Cloud.userId()) || "").startsWith("9342b297")) {   // 28 Nov, Gauthier: "fais-le à ma place, retire pénalité" (diarrhée cette semaine): Wed 25 + Fri 27 = sick days, 3 dungeons were enough
+    for (const k of ["2026-11-25", "2026-11-27"]) if (!S.days[k]?.sick) { const d = {...(S.days[k] || {}), date: k, sick: true}; delete d.id; S.days = {...S.days, [k]: d}; queueSet("days/" + k, d); }
+    mark("sick1128");
+  }
   if (pid === "base" && !done("sick1026")) {  // sick on Mon 26 Oct: that day paused, week moved to Tue A / Wed B / Fri C / Sat Haut (his usual rhythm, one day later)
     const cw = weekOfStr("2026-10-26"), t = today();
     const wi = weekInfo(cw);
