@@ -5008,6 +5008,11 @@ function seedPlan(force) {                    // once per load: remember the pro
     for (const d of ["2026-11-07", "2026-11-08"]) if (!(S.meals[d]?.items || []).some(x => x.src === "weekend")) saveMeals(d, [...(S.meals[d]?.items || []).map(x => ({...x})), {...W, id: "we" + d.slice(-2), slot: "soir"}]);
     mark("weekend1107");
   }
+  if (!done("cake1130") && String((Cloud && Cloud.userId && Cloud.userId()) || "").startsWith("9342b297")) {   // 30 Nov, his words: "vas-y ajoute, c'est au four" (my recipe; the whey is already logged)
+    const d = "2026-11-30", cur = (S.meals[d]?.items || []).map(x => ({...x}));
+    if (!cur.some(x => x.id === "cake1130" || /^Fondant fraise/.test(x.name || ""))) saveMeals(d, [...cur, {id: "cake1130", name: "Fondant fraise au four (1 œuf, 150 g fromage blanc 0 %, 30 g flocons d'avoine, 100 g fraises ; whey déjà notée)", g: 330, u: null, ug: null, unit: null, k100: 88, p100: 6.8, c100: 9, f100: 2.3, kcal: 290, prot: 22.4, carbs: 29.7, fat: 7.5, src: "perso", slot: "soir"}]);
+    mark("cake1130");
+  }
   if (pid === "base" && !done("meal1115")) {   // 15 Nov, his words: "un Pepe Chicken pour repas et un carré de chocolat" (he didn't know the kcal)
     const d = "2026-11-15", cur = (S.meals[d]?.items || []).map(x => ({...x}));
     const add = [
