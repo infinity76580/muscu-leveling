@@ -2386,6 +2386,10 @@ const Cloud = (() => {
     pull, flushOutbox,
     async uploadPhoto(name, blob) { await call("POST", `/storage/v1/object/gl-photos/${session.user.id}/${name}`, blob, {"x-upsert": "true", "Content-Type": "image/jpeg"}, true); },
     async deletePhoto(name) { await call("DELETE", "/storage/v1/object/gl-photos", {prefixes: [`${session.user.id}/${name}`]}); },
+    async photoLinks(names) {                    // 1 Dec: 7-day private links to his own photos, joined to his analysis request (Claude opens them without the dashboard)
+      const r = await (await call("POST", "/storage/v1/object/sign/gl-photos", {expiresIn: 604800, paths: names.map(n => `${session.user.id}/${n}`)})).json();
+      return Object.fromEntries((Array.isArray(r) ? r : []).filter(x => x && x.signedURL && !x.error).map(x => [String(x.path).split("/").pop(), base + "/storage/v1" + x.signedURL]));
+    },
     async photoBlob(name) { return (await call("GET", `/storage/v1/object/authenticated/gl-photos/${session.user.id}/${name}`)).blob(); },
     async feedGet(since) { return (await call("GET", "/rest/v1/gl_feed?select=id,user_id,name,kind,data,at&order=at.desc&limit=300&at=gt." + encodeURIComponent(since))).json(); },
     async feedAdd(row) { await call("POST", "/rest/v1/gl_feed", row, {Prefer: "return=minimal"}); },
@@ -5712,6 +5716,10 @@ const ACTIONS = {
   photoAsk: async () => {
     const note = String(document.getElementById("ph-ask")?.value || "").trim().slice(0, 400), last = Object.keys(S.photos || {}).sort().pop(), id = "m" + Date.now().toString(36);
     const doc = {text: "Analyse mes photos" + (note ? " : " + note : ""), kind: "photos", photos: last || null, at: new Date().toISOString(), plan: curPlan().id};
+    // 1 Dec (Gauthier: "les photos de Mathis, c'est à lui, c'est privé"): the request carries private links to the last 2 photo dates, so nobody has to download them
+    try { if (Cloud && Store.mode === "cloud" && Cloud.signedIn()) { const ds = photoDates().slice(-2), u = await Cloud.photoLinks(ds.flatMap(k => PHOTO_POSES.map(p => S.photos[k][p.k]).filter(Boolean)));
+      const links = Object.fromEntries(ds.map(k => [k, Object.fromEntries(PHOTO_POSES.filter(p => u[S.photos[k][p.k]]).map(p => [p.k, u[S.photos[k][p.k]]]))]).filter(([, v]) => Object.keys(v).length));
+      if (Object.keys(links).length) doc.links = links; } } catch (e) {}   // no links: the request still goes through
     try { await Store.db.collection("msgs").doc(id).set(doc); } catch (e) { writeError(e); return; }
     S.msgs = {...(S.msgs || {}), [id]: {id, ...doc}}; render(); toast("[Analyse demandée] Le Système va regarder tes photos.", "ok"); },
   msgSend: async () => { const el = document.getElementById("msg-text"), text = String(el?.value || "").trim();
