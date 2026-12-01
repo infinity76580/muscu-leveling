@@ -2070,7 +2070,9 @@ const FP_FRI = {ex: "facePull", sets: 2, reps: [12, 15], rest: 75, cue: "2e séa
 const LOWHIGH_WED = {ex: "lowHighFly", sets: 2, reps: [12, 15], rest: 75, cue: "Haut des pecs, à mi-chemin entre lundi et vendredi : poulies basses, mains qui montent vers le menton, serre 1 s en haut."};
 const LEGPRESS_ALT = {ex: "legPress", sets: 3, reps: [10, 12], rest: 120, cue: "Une semaine sur deux à la place du hip thrust et du leg extension (ton choix). Pieds au milieu de la plateforme, largeur des épaules : descends jusqu'à ce que les genoux approchent de la poitrine sans décoller le bas du dos, pousse sans verrouiller les genoux."};
 const KICKBACK_PW = {ex: "kickback", sets: 3, reps: [10, 15], rest: 75, cue: "Les semaines presse, tes fessiers en direct (le hip thrust revient la semaine suivante). Machine ou poulie basse, une jambe : buste calé, pousse le talon vers l'arrière et un peu vers le haut, serre le fessier 1 s, sans cambrer le bas du dos. Reps par jambe."};
-const legPressWeek = cw => curPlan().id === "base" && cw >= 1 && toStr(weekStart(cw)) >= SWAP_FROM && Math.round(dayDiff(fromStr(SWAP_FROM), weekStart(cw)) / 7) % 2 === 0;   // hip thrust one week, leg press the next
+const LYING_CURL_HT = {ex: "lyingLegCurl", sets: 3, reps: [10, 12], rest: 90, cue: "Ischios, 2e exercice les semaines hip thrust (ta demande du 1er déc.). À plat ventre, hanches collées au banc : ramène les talons vers les fesses, pause 1 s, descente lente. Machine prise ou absente : « Changer d'exo »."};   // 1 Dec: "je n'avais que 4 exos jambes", hamstrings 3 -> 6 sets those weeks (RDL stays banned)
+const CRUNCH_THU = {ex: "cableCrunch", sets: 4, reps: [10, 15], rest: 90, cue: "Abdos, en fin de séance (le crunch lesté recommandé par Jeff Nippard). À genoux face à la poulie haute, corde tenue près de la tête : enroule le buste en rapprochant les côtes du bassin, laisse le bas du dos s'arrondir, sans tirer avec les bras ; pause 1 s en bas, remonte lentement."};   // 1 Dec: his yes to abs on the shortest day
+const legPressWeek = cw =>curPlan().id === "base" && cw >= 1 && toStr(weekStart(cw)) >= SWAP_FROM && Math.round(dayDiff(fromStr(SWAP_FROM), weekStart(cw)) / 7) % 2 === 0;   // hip thrust one week, leg press the next
 function shoulders3(list, ty, cw) {          // the week from 23 Nov: one rest day between two sessions of the same muscle stays true
   const pw = legPressWeek(cw) && ty === "J";   // press week: the press replaces the hip thrust, and the leg extension goes (24 Nov, his call: hack + press already cover the quads)
   const kb = pw && toStr(weekStart(cw)) > "2026-11-23";   // 24 Nov he added his own "Kick" in the dungeon: the app's kickback starts with the next press week
@@ -2080,8 +2082,10 @@ function shoulders3(list, ty, cw) {          // the week from 23 Nov: one rest d
   if (ty === "DP") before("shrug", LAT3("1re", mine ? "mathis" : ""));
   if (ty === "J") { const pr = list.find(it => it.ex === "preacher") || (sessFor("EP") || []).find(it => it.ex === "preacher"); wo("shrug", "lowHighFly");
     if (pr) l.push({...pr, cue: mine ? "Tes bras, un de tes points à travailler : 1re séance de biceps de la semaine (avec jeudi). Coude bien calé sur le pupitre, descends jusqu'à l'étirement complet, monte sans décoller le coude." : "Biceps, 1re séance de la semaine (avec jeudi), en complément des jambes. Coude bien calé sur le pupitre, descends jusqu'à l'étirement complet, monte sans décoller le coude. Pupitre pris : « Autre version » = curl machine."}); }
+  if (ty === "J" && !mine && !legPressWeek(cw) && toStr(weekStart(cw)) >= "2026-12-07") before("ohTri", {...LYING_CURL_HT});   // hip-thrust weeks only, first one 14 Dec
   if (ty === "EP") { wo("preacher"); l.push({...LOWHIGH_WED}); if (!mine && !l.some(it => it.ex === "shrug")) l.push(SHRUG_G(2)); }
   if (ty === "DB") wo("latRaise", ...(mine ? [] : ["facePull"]));
+  if (ty === "DB" && !mine && toStr(weekStart(cw)) >= "2026-11-30") l.push({...CRUNCH_THU});
   if (ty === "PT") before("shrug", LAT3("3e", mine ? "mathis" : ""), {...FP_FRI});   // 1 Dec (base_exercices.json check): Mathis was at 2 side-delt days, his analysis says 3; they train together on Friday
   const mr = curPlan().minRest || 0; return l.map(it => mr && !it.superset && it.rest < mr ? {...it, rest: mr} : it);   // his 90 s minimum
 }
